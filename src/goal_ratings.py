@@ -23,7 +23,8 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 PARAMS_FILE = ROOT / "data" / "processed" / "goal_rating_params.json"
-DEFAULT = dict(k=0.04, k_league=0.002, regress=0.2, k_early=1.5, n_early=10, w_shots=0.0)
+# tuned values from reports/goal_ratings_tuning.md (used when data/processed/goal_rating_params.json is absent)
+DEFAULT = dict(k=0.007, k_league=0.002, regress=0.2, k_early=1.0, n_early=10, w_shots=0.0)
 
 
 def p_over(lam_total, line=2.5):
