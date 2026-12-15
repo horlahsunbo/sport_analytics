@@ -83,7 +83,8 @@ def predict(line, freeze, start, end):
     fx = load_fixtures(start)
     fx = fx[fx.date <= pd.Timestamp(end)]
     have = set(zip(win_rows.league, win_rows.date, win_rows.home, win_rows.away))
-    fx = fx[[k not in have for k in zip(fx.league, fx.date, fx.home, fx.away)]].copy()
+    keep = np.array([k not in have for k in zip(fx.league, fx.date, fx.home, fx.away)], dtype=bool)
+    fx = fx[keep].copy()  # explicit boolean mask: an empty list would select no COLUMNS
     fx["season"] = season_of(fx.league, fx.date)
     win = pd.concat([win_rows, fx], ignore_index=True)
     win["is_fixture"] = True
