@@ -35,11 +35,15 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("pred"); ap.add_argument("--from", dest="start", required=True)
     ap.add_argument("--to", dest="end"); ap.add_argument("--n", type=int, default=30)
+    ap.add_argument("--after", help="only games kicking off after this UK time, e.g. '2026-12-18 18:00'")
     a = ap.parse_args()
     p = pd.read_csv(ROOT / a.pred, parse_dates=["date"])
     p = p[p.date >= pd.Timestamp(a.start)]
     if a.end:
         p = p[p.date <= pd.Timestamp(a.end)]
+    if a.after:  # fixture times are UK time; games without a time are kept
+        ko = p.date + pd.to_timedelta(p.time.fillna("23:59").astype(str) + ":00")
+        p = p[ko > pd.Timestamp(a.after)]
     s = select(p, a.n).sort_values(["date", "time"])
     h = history(a.n)
     md = [f"# Top {a.n} over 2.5 picks from {a.start}\n",
