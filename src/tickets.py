@@ -27,9 +27,13 @@ def main():
     ap.add_argument("pred"); ap.add_argument("--from", dest="start", required=True)
     ap.add_argument("--tickets", type=int, default=2); ap.add_argument("--legs", type=int, default=7)
     ap.add_argument("--target", type=float, default=10.0); ap.add_argument("--pool", type=int, default=24)
+    ap.add_argument("--after", help="only games kicking off after this UK time, e.g. '2026-12-19 12:00'")
     a = ap.parse_args()
     p = pd.read_csv(ROOT / a.pred, parse_dates=["date"])
     pool = p[(p.date >= pd.Timestamp(a.start)) & p.p_market.notna() & p.odds_over.notna()].copy()
+    if a.after:  # fixture times are UK time
+        ko = pool.date + pd.to_timedelta(pool.time.fillna("23:59").astype(str) + ":00")
+        pool = pool[ko > pd.Timestamp(a.after)]
     pool["gap"] = pool.p_model - pool.p_market
     skipped = pool[pool.gap > MAX_GAP]
     pool = pool[pool.gap <= MAX_GAP]
